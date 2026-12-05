@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gamal215/mizan",
+  "title": "Mizan · ميزان",
+  "description": "Verify Quran quotes and hadith citations in Arabic content before publishing. Offline, no API key.",
+  "version": "1.1.0",
+  "websiteUrl": "https://github.com/gamal215/mizan",
+  "repository": {
+    "url": "https://github.com/gamal215/mizan",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/gamal215/mizan/releases/download/v1.1.0/mizan.mcpb",
+      "fileSha256": "a31670c28b38818c8957d29b3dac76dd493c41e55b6f5357521307cb8453702f",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -103,6 +103,10 @@ const r = findQuote(quran, 'وإلى الأرض كيف سُطِحَت');
 
 `mcp/server.mjs` بيشتغل MCP server على stdio، من غير أي مكتبة خارجية ولا مفتاح API ولا اتصال بالنت: المصادر كلها محلية.
 
+**مسجّل في فهرس MCP الرسمي** باسم `io.github.gamal215/mizan`، وفيه حزمة جاهزة للتثبيت بضغطة: [mizan.mcpb](https://github.com/gamal215/mizan/releases/download/v1.1.0/mizan.mcpb) — ٦.٣ ميجا، المصادر جواها، وبتشتغل من غير نت.
+
+ولو عايز تشغّله من نسخة عندك:
+
 ```json
 {
   "mcpServers": {

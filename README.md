@@ -108,6 +108,13 @@ node bin/mizan.mjs sources     # status of the bundled source files
 
 `mcp/server.mjs` speaks the Model Context Protocol over stdio. No dependencies, no API key, no network: the corpora are local.
 
+**In the official MCP Registry** as `io.github.gamal215/mizan`. Install without cloning:
+
+- One-click bundle: [mizan.mcpb](https://github.com/gamal215/mizan/releases/download/v1.1.0/mizan.mcpb) (6.3 MB, corpora included, works offline) in Claude Desktop or any MCPB client.
+- Or from the registry with `mcp-publisher` / any registry-aware client.
+
+To run it from a clone instead:
+
 ```json
 {
   "mcpServers": {
