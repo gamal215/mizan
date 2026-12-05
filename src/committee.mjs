@@ -3,7 +3,7 @@ import { reviewUnitForQuran } from './checks/quran.mjs';
 import { reviewHadith } from './checks/hadith.mjs';
 import { reviewFiqh } from './checks/fiqh.mjs';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 /** أعضاء اللجنة: كل عضو له مصادر معلنة ومخرَج مكتوب */
 export function committeeMembers(ctx = {}) {

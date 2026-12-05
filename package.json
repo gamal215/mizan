@@ -1,16 +1,17 @@
 {
   "name": "mizan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "ميزان — لجنة مراجعة النصوص الدينية: مطابقة الآيات مع المصحف، وتوثيق الأحاديث، ومراجعة الركعات والوضوء والأذان",
   "type": "module",
   "bin": { "mizan": "bin/mizan.mjs" },
   "scripts": {
     "check": "node bin/mizan.mjs check",
+    "mcp": "node mcp/server.mjs",
     "sources:quran": "node scripts/build-quran.mjs",
     "sources:hadith": "node scripts/fetch-hadith.mjs",
     "test": "node --test test/*.test.mjs"
   },
-  "keywords": ["quran", "hadith", "arabic", "review", "education", "islamic-content"],
+  "keywords": ["quran", "hadith", "arabic", "review", "education", "islamic-content", "mcp", "mcp-server", "fact-checking", "ai-agents"],
   "author": "Gamal Ayman",
   "license": "MIT",
   "engines": { "node": ">=18" }

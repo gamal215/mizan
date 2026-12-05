@@ -10,6 +10,7 @@ import { loadFiqh } from '../src/checks/fiqh.mjs';
 import { extractFromDir } from '../src/extract.mjs';
 import { runCommittee, committeeMembers, decide, VERSION } from '../src/committee.mjs';
 import { toMarkdown, toConsole, summaryLines } from '../src/report.mjs';
+import { toConsoleEn } from '../src/report-en.mjs';
 
 function parseArgs(argv) {
   const args = { _: [] };
@@ -38,6 +39,7 @@ const HELP = `ميزان ${VERSION} — لجنة مراجعة النصوص ال�
   --audit <مجلد>   سجّل نسخة موقّعة بالتاريخ في المجلد (افتراضي: audit)
   --only <قائمة>   أعضاء فقط: quran,hadith,fiqh
   --quiet          اطبع القرار فقط
+  --lang <ar|en>   لغة مخرَج الطرفية (افتراضي: ar)
   --fail-on-error  اخروج بكود 1 عند وجود خطأ (مفيد في CI)
 
 أمثلة:
@@ -114,10 +116,12 @@ if (only) {
   result.decision = { ...decide(result.findings), decidedBy: 'المنسّق', decidedAt: new Date().toISOString(), rule: result.decision.rule };
 }
 
+const lang = String(args.lang || 'ar').toLowerCase();
+
 if (args.quiet) {
-  console.log(`${result.decision.label}: ${result.decision.reason}`);
+  console.log(lang.startsWith('en') ? toConsoleEn(result).split('\n').pop() : `${result.decision.label}: ${result.decision.reason}`);
 } else {
-  console.log(toConsole(result));
+  console.log(lang.startsWith('en') ? toConsoleEn(result) : toConsole(result));
 }
 
 const stamp = result.startedAt.replace(/[:.]/g, '-');

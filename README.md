@@ -1,84 +1,144 @@
-# ميزان · Mizan
+# Mizan · ميزان
 
-**لجنة مراجعة النصوص الدينية** — أداة واحدة تفحص محتوى تعليمي أو دعوي، وتطلّع قرارًا مكتوبًا: هل النص القرآني مطابق للمصحف؟ هل كل حديث معه مرجعه ورقمه وحكمه؟ هل الركعات وترتيب الوضوء موافقين للجمهور؟
+**A religious-text checker for Arabic content.** Point it at a folder. It tells you which Quran quotes do not match the mushaf, which hadith are quoted with no book, number or grading, and which rakat counts or wudu steps contradict the fiqh table. Then it gives one written decision: accept, needs fix, or reject.
 
-اتعملت لمحتوى «منصة نور»، وبتنفع أي محتوى عربي فيه آيات وأحاديث وأحكام.
+Built for publishing Arabic lessons, fatwa-style posts and Islamic educational content. It also runs as an **MCP server**, so an AI agent can verify a verse before it writes one.
 
-© جمال أيمن · Gamal Ayman — MIT License
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
+[![Tests](https://img.shields.io/badge/tests-16%20passing-brightgreen.svg)](test)
+
+![mizan checking a folder of content](demo/mizan-demo.gif)
 
 ---
 
-## المشكلة
+## The problem
 
-أي محتوى ديني بيتنشر فيه خطر واحد: **آية مكتوبة غلط**. مش غلطة إملائية عادية — دي بتتحوّل لذنب، وبتضيّع ثقة الوالدين، وبتفضل موجودة على النت بعد ما حد ياخد باله. ونفس الكلام في حديث بلا مرجع، أو حديث ضعيف منسوب للنبي ﷺ كأنه صحيح، أو «المغرب أربع ركعات».
+Arabic religious content is published with one recurring, expensive mistake: **a verse quoted with the wrong word.** A single changed letter is no longer a typo, it is a misquote of the Quran, and it stays on the internet after the author forgets about it. The same goes for a hadith quoted with no source, a weak hadith presented as authentic, or a lesson that says "Maghrib is four rakats".
 
-المراجعة اليدوية مش بتقيس: مين يراجع ٦٠٠٠ آية و٣٤٠٠٠ حديث كل مرة المحتوى يتحدّث؟
+Manual review does not scale. Nobody re-reads 6,236 verses and 34,153 hadith every time a lesson file changes. And when the text is drafted by an AI assistant, wrong wording is not rare, it is normal: models reproduce famous verses from memory and drift.
 
-## الحل
+Mizan makes the check mechanical, and leaves the judgment to a person.
 
-`mizan check ./content` — أمر واحد:
+## What it does
 
-1. **يستخرج** كل نص ديني من الملفات (Markdown، نص، HTML، JSON، JavaScript) — آية بين ﴿﴾ أو «»، حديث منسوب للنبي ﷺ، رقم ركعات، ترتيب وضوء.
-2. **يطابق** الآيات حرفيًا مع نص المصحف بعد تجريد التشكيل، ويطلّع الفرق كلمة بكلمة.
-3. **يوثّق** الأحاديث: يبحث النص في الكتب الستة، ويقول لك الكتاب والرقم والحكم، ولو التوثيق ناقص يطلّع التصحيح المقترح.
-4. **يراجع** الفقه: عدد ركعات الفرائض، ترتيب خطوات الوضوء، عدد جمل الأذان.
-5. **يخرج قرارًا**: مقبول / يحتاج تصحيح / مرفوض — مع تقرير موقّع بالتاريخ واسم كل فاحص ومصادره.
-
-## التثبيت
-
-محتاج Node.js 18 أو أحدث. مفيش أي مكتبات خارجية.
-
-```bash
-git clone https://github.com/gamal215/mizan.git
-cd mizan
-npm run sources:hadith   # بينزّل الكتب الستة ويبني الفهرس (مرة واحدة، ~٥ ميجا)
-```
-
-نص المصحف جاهز داخل المستودع (`data/quran.json` — ٦٢٣٦ آية). لو عايز تحدّثه:
-
-```bash
-npm run sources:quran -- quran-simple.json quran-uthmani.json
-```
-
-## الاستخدام
+One command:
 
 ```bash
 node bin/mizan.mjs check ./content
 ```
 
-مثال ناتج:
+1. **Extracts** every religious text unit from your files (Markdown, plain text, HTML, JSON, JavaScript): verses between ﴿﴾ or «», hadith attributed to the Prophet ﷺ, rakat counts, wudu sequences.
+2. **Matches** each verse word for word against the mushaf after stripping diacritics, and prints the difference word by word.
+3. **Documents** each hadith: finds it in the six books, gives book, number and grading, and proposes the citation when it is missing.
+4. **Reviews** fiqh basics: obligatory rakat counts, wudu step order, adhan phrase count.
+5. **Decides**: accept / needs fix / reject, with a dated report naming each reviewer and its sources.
 
-```
-ميزان 1.0.0 — 6673 وحدة نصية
-  مُدقّق القرآن: خطأ 0 · مراجعة 0 · ملاحظة 0 · سليم 55  (982ms)
-  مُدقّق الحديث: خطأ 1 · مراجعة 1 · ملاحظة 6 · سليم 6  (17ms)
-  مُراجع الفقه: خطأ 0 · مراجعة 2 · ملاحظة 0 · سليم 0  (213ms)
-القرار: مرفوض — 1 خطأً يمنع النشر: missing-source
+## Install
 
-[خطأ] بلا مرجع qbank_data.js:179
-   النص: في كل كبد رطبة أجر
-   المرجع: الموجود في المدونة: صحيح البخاري 2363
-   المشكلة: حديث موجود في الكتب الستة ومعروض بلا مرجع ولا رقم ولا حكم
-   التصحيح: أضف التوثيق: صحيح البخاري، رقم 2363، صحيح
-```
-
-### خيارات
-
-| الخيار | المعنى |
-|---|---|
-| `--md report.md` | تقرير Markdown كامل |
-| `--json report.json` | التقرير الكامل JSON |
-| `--audit audit/` | سجل موقّع بالتاريخ في المجلد (JSON + Markdown) |
-| `--only quran,hadith,fiqh` | تشغيل أعضاء معيّنين فقط |
-| `--quiet` | القرار فقط |
-| `--fail-on-error` | خروج بكود ١ عند وجود خطأ (مفيد في CI قبل النشر) |
+Node.js 18 or newer. No dependencies.
 
 ```bash
-node bin/mizan.mjs committee   # يعرض أعضاء اللجنة ومصادر كل واحد
-node bin/mizan.mjs sources     # حالة ملفات المصادر
+git clone https://github.com/gamal215/mizan.git
+cd mizan
+npm run sources:hadith   # downloads the six books and builds the index (once, ~5 MB)
 ```
 
-### الاستخدام من كود
+The Quran text ships in the repo (`data/quran.json`, 6,236 verses, both the standard and the Uthmani spelling). To refresh it:
+
+```bash
+npm run sources:quran -- quran-simple.json quran-uthmani.json
+```
+
+## Output
+
+Real run on `examples/content`, English console (`--lang en`):
+
+```
+mizan 1.1.0 — 16 text units
+  Quran reviewer: 1 error · 0 review · 0 note · 2 pass  (21ms)
+  Hadith reviewer: 1 error · 0 review · 0 note · 0 pass  (2ms)
+  Fiqh reviewer: 0 error · 2 review · 0 note · 0 pass  (2ms)
+Decision: REJECTED — 2 errors block publication: mismatch, missing-source
+
+[ERROR] mismatch  sample.md:11
+   quote:     وَإِلَى الْأَرْضِ كَيْفَ بُسِطَتْ
+   reference: الغَاشِيَةِ 88:20
+   canonical: وَإِلَى الْأَرْضِ كَيْفَ سُطِحَتْ
+   Quoted verse does not match the mushaf (1 difference)
+   fix: Use the canonical text: وَإِلَى الْأَرْضِ كَيْفَ سُطِحَتْ
+[ERROR] no source  sample.md:19
+   quote:     إنما الأعمال بالنيات وإنما لكل امرئ ما نوى
+   reference: الموجود في المدونة: صحيح البخاري 1
+   Hadith is in the six books but is quoted with no book, number or grading
+   fix: Add the citation: book, number and grading
+```
+
+The same report in Arabic, Markdown and JSON:
+
+```bash
+node bin/mizan.mjs check ./content --md report.md --json report.json --audit audit/
+```
+
+### Options
+
+| Option | Meaning |
+|---|---|
+| `--md report.md` | Full Markdown report |
+| `--json report.json` | Full report as JSON |
+| `--audit audit/` | Dated, signed audit trail (JSON + Markdown) |
+| `--only quran,hadith,fiqh` | Run selected reviewers only |
+| `--lang ar\|en` | Console language (default `ar`) |
+| `--quiet` | Print the decision only |
+| `--fail-on-error` | Exit 1 on any error, for CI before you publish |
+
+```bash
+node bin/mizan.mjs committee   # list the reviewers and their declared sources
+node bin/mizan.mjs sources     # status of the bundled source files
+```
+
+## MCP server: let an AI verify before it writes
+
+`mcp/server.mjs` speaks the Model Context Protocol over stdio. No dependencies, no API key, no network: the corpora are local.
+
+```json
+{
+  "mcpServers": {
+    "mizan": {
+      "command": "node",
+      "args": ["/absolute/path/to/mizan/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+That block goes in `claude_desktop_config.json` (Claude Desktop), `.cursor/mcp.json` (Cursor), or the equivalent config of any MCP client.
+
+Four tools:
+
+| Tool | What it does |
+|---|---|
+| `check_text` | Full committee run over a string. Returns the decision and one finding per problem. |
+| `check_path` | Same, over a file or folder on the machine running the server. |
+| `verify_verse` | One quote against the mushaf. Returns surah:ayah, the canonical wording, and a word-level diff. |
+| `verify_hadith` | One hadith against the six books. Returns book, number, grading and canonical text. |
+
+Example, asking any MCP-capable model: *"Use mizan to verify this verse before you publish: وإلى الأرض كيف بسطت"* returns
+
+```json
+{
+  "status": "mismatch",
+  "reference": "سورة الغَاشِيَةِ 88:20",
+  "canonical": "وَإِلَى الْأَرْضِ كَيْفَ سُطِحَتْ",
+  "purity": 0.75,
+  "diff": [{ "kind": "word-changed", "reference": "سطحت", "quote": "بسطت" }]
+}
+```
+
+Setup details and per-client notes: [docs/MCP.md](docs/MCP.md).
+
+## Use it from code
 
 ```js
 import { loadQuran, findQuote } from './src/sources/quran.mjs';
@@ -88,37 +148,45 @@ const r = findQuote(quran, 'وإلى الأرض كيف سُطِحَت');
 // { status: 'exact', surahName: 'الغَاشِيَةِ', surah: 88, ayah: 20, ... }
 ```
 
-## لجنة المراجعة
+## The committee
 
-| العضو | بيفحص إيه | مصادره المعلنة |
+| Reviewer | What it checks | Declared sources |
 |---|---|---|
-| **مُدقّق القرآن** | مطابقة حرفية لكل نص قرآني، وكشف النقص والزيادة وتغيير الحرف | نص المصحف الإملائي المعتمد + الرسم العثماني (api.alquran.cloud، نسخة مثبتة في `data/quran.json`) |
-| **مُدقّق الحديث** | الكتاب + الرقم + الحكم، ومطابقة اللفظ مع المدونة | الكتب الستة بنصوصها وأحكام المحدّثين (fawazahmed0/hadith-api — نصوص sunnah.com، ٣٤١٥٣ حديثًا) |
-| **مُراجع الفقه** | عدد ركعات الفرائض، ترتيب الوضوء، عدد جمل الأذان | بداية المجتهد، المجموع، المغني، الفقه على المذاهب الأربعة، دار الإفتاء المصرية |
-| **المنسّق** | يجمع التقارير ويطلع قرارًا واحدًا | قاعدة القرار المكتوبة في `docs/COMMITTEE.md` |
+| **Quran reviewer** | Word-for-word match for every Quran quote, catching missing, extra and changed letters | Standard mushaf text plus Uthmani spelling (api.alquran.cloud, pinned in `data/quran.json`) |
+| **Hadith reviewer** | Book, number and grading, plus wording against the corpus | The six books with their texts and the scholars' gradings (fawazahmed0/hadith-api, sunnah.com texts, 34,153 hadith) |
+| **Fiqh reviewer** | Obligatory rakat counts, wudu order, adhan phrase count | Bidayat al-Mujtahid, al-Majmu', al-Mughni, al-Fiqh 'ala al-Madhahib al-Arba'a, Dar al-Ifta al-Misriyya |
+| **Coordinator** | Collects the reports and issues one decision | The written rule in [docs/COMMITTEE.md](docs/COMMITTEE.md) |
 
-كل تقرير بيتسجّل بتاريخه واسم الفاحص ومصادره — عشان يبقى فيه أثر لو حد سأل بعد سنة: مين راجع، وإمتى، وعلى أي أساس.
+Every report records its date, each reviewer and each source, so the trail survives: who checked, when, and on what basis.
 
-التفاصيل: [docs/COMMITTEE.md](docs/COMMITTEE.md) · المصادر وحدودها: [docs/SOURCES.md](docs/SOURCES.md)
+## Decision rules
 
-## القرار
-
-| القرار | متى |
+| Decision | When |
 |---|---|
-| **مرفوض** | خطأ في نص آية، أو حديث بلا مرجع/رقم/حكم، أو حديث مش موجود في الكتب الستة |
-| **يحتاج تصحيح** | بند محتاج عين بشرية: لفظ حديث مختلف، رقم لا يطابق ترقيم المدونة، ركعات مخالفة (ممكن تكون سؤال صح/غلط) |
-| **مقبول** | مفيش ولا واحد من دول |
+| **Reject** | A verse does not match the mushaf, a hadith has no source/number/grading, or the hadith is not in the six books |
+| **Needs fix** | Something needs a human eye: different hadith wording, a number that does not match the corpus numbering, a rakat count that contradicts (and might be a true/false question) |
+| **Accept** | None of the above |
 
-## حدود صريحة
+## Limits, stated plainly
 
-- **مش بديل عن شيخ أو لجنة علماء.** الأداة بتقيس المطابقة والتوثيق، مش بتستنبط حكمًا ولا بترجّح بين المذاهب.
-- **الرسم العثماني:** المطابقة على النص الإملائي المعتمد، والرسم العثماني للمقارنة والعرض.
-- **الأحاديث:** «موجود في المدونة» يعني اللفظ موجود، مش حكم على صحة الحديث في ذاته. الأحكام المذكورة منقولة من المدونة مع اسم المحدّث.
-- **الترقيم:** ترقيم الكتب في المدونة ممكن يختلف عن ترقيم sunnah.com في بعض الكتب (خصوصًا مسلم)، فاختلاف الرقم بيتسجّل «مراجعة» مش «خطأ».
-- **الفقه:** الجدول محصور في المسائل المتّفق عليها عند الجمهور. المسائل الخلافية بتخرج للمراجعة البشرية ومش بتتحسم آليًا.
-- **الاستخراج:** النص اللي مش مكتوب كاقتباس صريح (بين «» أو ﴿﴾) بيتم اكتشافه بمطابقة كلمات، فممكن يفوت اقتباس قصير جدًا.
-- **الإخراج آلي، والقرار النهائي لبني آدم.** الأداة بتوريك المكان والنص والتصحيح؛ القرار بالنشر مسؤوليتك.
+- **Not a substitute for a scholar.** It measures matching and documentation. It does not derive rulings or pick between madhahib.
+- **Uthmani script:** matching runs on the standard spelling, the Uthmani spelling is shown for reference.
+- **Hadith:** "found in the corpus" means the wording exists there. It is not a verdict on authenticity. Gradings are quoted from the corpus with the scholar's name.
+- **Numbering:** corpus numbering can differ from sunnah.com in some books (Muslim especially), so a number mismatch is logged as a review, not an error.
+- **Fiqh:** the table is limited to points the majority agrees on. Disputed points go to human review, never settled automatically.
+- **Extraction:** text not written as an explicit quote (﴿﴾ or «») is found by word matching, so a very short quote can slip through.
+- **The tool reports, a person decides.** It shows the place, the text and the correction. Publishing is your call.
 
-## الرخصة
+## العربية
 
-MIT — استخدمها وطوّرها وانشرها. الاسم والحقوق: © جمال أيمن.
+**ميزان** لجنة مراجعة آلية للنصوص الدينية: تطابق الآيات حرفيًا مع المصحف، وتوثّق الأحاديث من الكتب الستة، وتراجع الركعات وترتيب الوضوء، وتطلّع قرارًا واحدًا: مقبول / يحتاج تصحيح / مرفوض. تعمل على مجلد محتوى بأمر واحد، وتعمل كذلك MCP server يستخدمه أي مساعد ذكي قبل أن يكتب آية.
+
+```bash
+node bin/mizan.mjs check ./content
+```
+
+الشرح الكامل بالعربي: [README.ar.md](README.ar.md) · أعضاء اللجنة وقاعدة القرار: [docs/COMMITTEE.md](docs/COMMITTEE.md) · المصادر وحدودها: [docs/SOURCES.md](docs/SOURCES.md)
+
+## License
+
+MIT. Use it, fork it, publish with it. © جمال أيمن · Gamal Ayman
