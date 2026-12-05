@@ -35,13 +35,19 @@
 ```bash
 git clone https://github.com/gamal215/mizan.git
 cd mizan
-npm run sources:hadith   # بينزّل الكتب الستة ويبني الفهرس (مرة واحدة، ~٥ ميجا)
+node bin/mizan.mjs check ./content
 ```
 
-نص المصحف جاهز داخل المستودع (`data/quran.json` — ٦٢٣٦ آية). لو عايز تحدّثه:
+المصادر جاهزة داخل المستودع، فالنسخة الطازجة بتشتغل من غير نت ومن غير خطوات زيادة:
+
+- `data/quran.json` — ٦٢٣٦ آية، إملائي ورسم عثماني.
+- `data/hadith-index.json.gz` — ٣٤١٥٣ حديثًا من الكتب الستة بأرقامها وأحكامها.
+
+ولو عايز تعيد بناءها من المصدر:
 
 ```bash
 npm run sources:quran -- quran-simple.json quran-uthmani.json
+npm run sources:hadith
 ```
 
 ## الاستخدام

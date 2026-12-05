@@ -7,7 +7,7 @@ Built for publishing Arabic lessons, fatwa-style posts and Islamic educational c
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
-[![Tests](https://img.shields.io/badge/tests-16%20passing-brightgreen.svg)](test)
+[![tests](https://github.com/gamal215/mizan/actions/workflows/test.yml/badge.svg)](https://github.com/gamal215/mizan/actions/workflows/test.yml)
 
 ![mizan checking a folder of content](demo/mizan-demo.gif)
 
@@ -42,13 +42,19 @@ Node.js 18 or newer. No dependencies.
 ```bash
 git clone https://github.com/gamal215/mizan.git
 cd mizan
-npm run sources:hadith   # downloads the six books and builds the index (once, ~5 MB)
+node bin/mizan.mjs check ./content
 ```
 
-The Quran text ships in the repo (`data/quran.json`, 6,236 verses, both the standard and the Uthmani spelling). To refresh it:
+Both corpora ship in the repo, so a fresh clone works offline straight away:
+
+- `data/quran.json`: 6,236 verses, standard spelling plus Uthmani.
+- `data/hadith-index.json.gz`: 34,153 hadith from the six books, with numbers and gradings.
+
+To rebuild them from source instead:
 
 ```bash
 npm run sources:quran -- quran-simple.json quran-uthmani.json
+npm run sources:hadith
 ```
 
 ## Output
